@@ -10,10 +10,38 @@ Planned implementation: **14 days, 2026-11-15 through 2026-11-28**, daily at
 **10:00 Asia/Vladivostok (UTC+10)**. The implementation window begins November 15; no implementation was performed during planning.
 This is a delivery target, not a guarantee of unattended execution or completion.
 
-**Scheduling status: COMPLETED Nov 28, 2026.** The app automation was deleted after the final run.
-Automation ID: `implement-telegram-business-bot-14-days`; it ran daily during the Nov 15–28 window.
-The final schedule and reusable task prompt are preserved in scheduled-task.md for reference.
-No future runs are scheduled, and this implementation window was not extended.
+The original 14-day schedule completed on Nov 28 and its automation was deleted. A requested
+Dec 1–Feb 28 continuation is documented below but is not active: the app's automatic approval
+review timed out twice and returned no automation ID. The continuation can proceed manually until
+the recurring app schedule is approved.
+
+## Three-month continuation plan (requested Nov 30, 2026)
+
+Target window: **2026-12-01 through 2027-02-28**, daily at 10:00 Asia/Vladivostok (90 sessions).
+This is a continuation plan, not a promise that all external approvals or evidence will be available.
+The previous 14-day automation ended and was deleted. A new app automation was requested, but its
+automatic approval review timed out twice; no new schedule has been confirmed. See scheduled-task.md.
+
+| Dates (local) | Milestone | Exit evidence |
+| --- | --- | --- |
+| Dec 1–7 | FR-06 dispatcher commands: allowlisted request listing and valid status transitions | Handler tests for each command, unauthorized users, malformed references and persisted history |
+| Dec 8–14 | FR-07 owner-only customer status lookup | AT-03 for genuine, guessed, missing and cross-owner references with the same unavailable response |
+| Dec 15–21 | AT-02 and AT-03 integrated acceptance paths | Restart, dispatcher allowlist and customer identity checks with SQLite |
+| Dec 22–28 | FR-08 Telegram error recovery | Deterministic tests for invalid updates, missing contacts, blocked chats, timeouts and rate limits |
+| Dec 29–Jan 4 | AT-04 simulator hardening | Repeatable synthetic request, outbox notification, closure and lookup with no token/network |
+| Jan 5–11 | Clean installation and configuration documentation | Fresh Python 3.12 environment, documented commands, safe sample config and reproducible packaged demo |
+| Jan 12–18 | Genuine demo screenshot evidence | Capture running simulator output in the approved desktop environment; record exact setup and source commit |
+| Jan 19–25 | End-to-end AT-01 and idempotency review | Repeated/concurrent confirmation, cancellation, exactly one durable row and stable reference |
+| Jan 26–Feb 1 | Privacy and operational failure review | Safe logging, database path/default checks, retry terminal states and documented limits |
+| Feb 2–8 | Cross-platform acceptance pass | Full test/lint/build/demo on Windows and CI Linux; repair observed regressions |
+| Feb 9–15 | FR/AT traceability and docs | Requirements matrix, English setup/limitations and Russian customer command examples |
+| Feb 16–22 | Release candidate | Passing PRs, clean install, AT-01–04 evidence, screenshot, no secrets or runtime files |
+| Feb 23–28 | Final review and handover | Verify every exit gate; ask before any not-yet-authorized release/tag or production action; report remaining scope |
+
+Start with the earliest unfinished dependency regardless of calendar row. Each daily session should
+deliver one reviewable slice where possible, update this plan with actual SHAs/test results/PR status,
+and stop dependent work when a required approval or external credential is missing. Do not manufacture
+commits or claim acceptance based on unrun checks. The schedule automation still needs app approval.
 
 ## Requirements analysis and scope decisions
 
@@ -187,3 +215,4 @@ until its date to fix a dependency. Work on the earliest unfinished dependency f
 | 2026-11-26 | Review/edit/submit milestone: review offers field editing and returns to the updated review while retaining the draft idempotency key; repeated consent submissions return one stable reference and create one row. Commits `b2a15c8` (feature) and `ed785c5` (tests) pushed to `feat/review-submit-cancel`; local Ruff check/format, diff check and full suite pass (119 tests). PR [#7](https://github.com/nexoradev1221/telegram_business_bot/pull/7) merged Nov 27 as `a48fdd9` after both Linux and Windows checks passed. Official [aiogram 3.32 Command filter docs](https://docs.aiogram.dev/en/v3.32.0/dispatcher/filters/command.html) reviewed. | Next: durable outbox delivery with fake transport/retry tests. No live token or Telegram request used. |
 | 2026-11-27 | Dispatcher notification milestone: workers read due SQLite outbox rows, format Russian details in the configured service timezone, send through an aiogram adapter, mark success, honor `retry_after`, retry network/unknown errors with bounded attempts, and terminally record blocked/malformed destinations. Generic error codes avoid storing tokens, user text or exception payloads. Commits `6316082` (implementation) and `4b658a3` (tests) pushed to `feat/dispatcher-notifications`. Ruff check/format, diff check and full suite pass (126 tests); fakes cover send success, restart-durable pending retry, rate limit, terminal blocked-chat errors, five-attempt cutoff and redaction. PR [#8](https://github.com/nexoradev1221/telegram_business_bot/pull/8) merged Nov 28 as `8b2c5e0` after all Ubuntu and Windows checks passed. Official [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage) and [aiogram 3.32 error docs](https://docs.aiogram.dev/en/v3.32.0/dispatcher/errors.html) reviewed. | Next: dispatcher commands, customer status lookup and offline demo. No live credentials or Telegram calls. |
 | 2026-11-28 | Final simulator/release-readiness run: PR #8 merged as `8b2c5e0`; PR #9 merged as `533b4b4` after all Ubuntu and Windows checks passed. Added `--demo`, packaged synthetic sample data, shared SQLite/outbox/status workflow, and refreshed README. Simulator creates one request, emits a console dispatcher notification, closes it and verifies owner history in a temporary database; the CLI demo ignores live-mode/token settings. Commits `2f25405` (implementation), `5d42de0` (tests), `d95f5c5` (README), and `906d800` (final plan/schedule record) pushed; simulator code is merged to main. Ruff check/format passed; full suite: 127 passed; `--demo` and `--check-config` passed; wheel and sdist built; packaged-wheel CLI demo passed. The computer-use runtime exited before desktop inventory because its security environment could not be created, so no genuine screenshot was captured. | No release tag: dispatcher list/status commands and customer status command are absent; AT-02/AT-03 and live Telegram smoke are unverified; clean dependency install and screenshots are missing. The 14-day automation was deleted after the final scheduled run. |
+| 2026-11-30 | Three-month continuation requested for Dec 1, 2026–Feb 28, 2027. App automation creation was attempted twice; both automatic approval reviews timed out and returned no ID. Started FR-06 dispatcher commands: allowlisted `/requests` list and `/set_status` with persisted transitions/history. Commits `7fc4821` (feature), `06d83a9` (tests), and `83fe76c` (README) pushed to `feat/dispatcher-status`; PR [#11](https://github.com/nexoradev1221/telegram_business_bot/pull/11) open, CI pending. Ruff check/format pass and all 131 tests pass locally. | No app schedule is active; user approval is needed for the recurring task after two automatic approval timeouts. Continue manually: next FR-07 owner-only status lookup, then AT-03. |
