@@ -1,16 +1,23 @@
 """Russian customer request conversation for aiogram 3."""
 
+import re
 from datetime import UTC, datetime
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from aiogram import Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import KeyboardButton, Message, ReplyKeyboardMarkup, ReplyKeyboardRemove
 
-from telegram_business_bot.domain import CATEGORIES, DISTRICTS, RequestDraft, RequestValidationError
+from telegram_business_bot.domain import (
+    CATEGORIES,
+    DISTRICTS,
+    STATUS_LABELS,
+    RequestDraft,
+    RequestValidationError,
+)
 from telegram_business_bot.storage import SQLiteRepository, StorageError
 
 
@@ -39,6 +46,7 @@ def build_form_router(repository: SQLiteRepository, timezone: ZoneInfo) -> Route
     router = Router(name="customer-request-form")
     categories = {label: key for key, label in CATEGORIES.items()}
     districts = {label: key for key, label in DISTRICTS.items()}
+    unavailable = "Заявка недоступна."
 
     async def _resume_review(message: Message, state: FSMContext) -> bool:
         data = await state.get_data()
@@ -53,8 +61,28 @@ def build_form_router(repository: SQLiteRepository, timezone: ZoneInfo) -> Route
     async def help_handler(message: Message) -> None:
         await message.answer(
             "Я помогу оформить заявку на ремонт техники. Используйте /start, чтобы начать. "
+            "Проверить статус можно командой /status TB-НОМЕР. "
             "Черновик хранится только до перезапуска бота."
         )
+
+    @router.message(Command("status"))
+    async def status_handler(message: Message, command: CommandObject) -> None:
+        if message.chat.type != "private" or message.from_user is None:
+            await message.answer(unavailable)
+            return
+        reference = (command.args or "").strip()
+        if not re.fullmatch(r"TB-[0-9A-F]{16}", reference):
+            await message.answer(unavailable)
+            return
+        try:
+            record = repository.get_for_customer(reference, message.from_user.id)
+        except StorageError:
+            await message.answer(unavailable)
+            return
+        if record is None:
+            await message.answer(unavailable)
+            return
+        await message.answer(f"Заявка {record.reference}: {STATUS_LABELS[record.status]}.")
 
     @router.message(CommandStart())
     async def start_handler(message: Message, state: FSMContext) -> None:
