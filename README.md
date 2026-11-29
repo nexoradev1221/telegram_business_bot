@@ -46,7 +46,9 @@ it does not prove that the token or dispatcher chat works.
 In the configured dispatcher chat, allowlisted `DISPATCHER_USER_IDS` can use `/requests` to list
 recent references and `/set_status <reference> <status>` to update a request. Status values are
 `new`, `contacted`, `scheduled`, and `closed`; invalid transitions and unauthorized users are
-rejected. Customer status lookup is not implemented yet.
+rejected.
+Customers can use `/status TB-REFERENCE` in a private chat to check their own request. The bot
+returns the same unavailable response for unknown references and references owned by another user.
 
 ## Tests and build
 
