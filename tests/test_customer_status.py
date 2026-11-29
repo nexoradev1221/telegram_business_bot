@@ -3,12 +3,14 @@ from zoneinfo import ZoneInfo
 
 from aiogram.filters import CommandObject
 
+from telegram_business_bot.dispatcher_commands import build_dispatcher_router
 from telegram_business_bot.domain import RequestDraft, RequestStatus
 from telegram_business_bot.storage import SQLiteRepository
 from telegram_business_bot.telegram_form import build_form_router
 
 TIMEZONE = ZoneInfo("Asia/Vladivostok")
 NOW = datetime.now(UTC)
+DISPATCHER_CHAT_ID = -100123
 
 
 def run_immediate(coroutine):
@@ -98,5 +100,48 @@ def test_status_reflects_dispatcher_update_and_help_documents_command(tmp_path):
         help_message = FakeMessage()
         await help_handler(help_message)
         assert "/status TB-НОМЕР" in help_message.answers[0]
+
+    run_immediate(scenario())
+
+
+def test_dispatcher_update_survives_restart_and_customer_lookup_is_owner_only(tmp_path):
+    async def scenario():
+        database = tmp_path / "requests.sqlite3"
+        repository, reference, customer_status = request_repository(database)
+        dispatcher_router = build_dispatcher_router(repository, DISPATCHER_CHAT_ID, TIMEZONE)
+        dispatcher_status = next(
+            handler.callback
+            for handler in dispatcher_router.message.handlers
+            if handler.callback.__name__ == "set_status_handler"
+        )
+
+        unauthorized = FakeMessage(user_id=101, chat_id=DISPATCHER_CHAT_ID)
+        await dispatcher_status(unauthorized, CommandObject(args=f"{reference} contacted"))
+        assert unauthorized.answers == ["Команда недоступна."]
+
+        dispatcher = FakeMessage(user_id=9001, chat_id=DISPATCHER_CHAT_ID)
+        await dispatcher_status(dispatcher, CommandObject(args=f"{reference} contacted"))
+        assert "Связались с клиентом" in dispatcher.answers[0]
+
+        reopened = SQLiteRepository(database, dispatcher_user_ids={9001})
+        reopened_router = build_form_router(reopened, TIMEZONE)
+        customer_status = next(
+            handler.callback
+            for handler in reopened_router.message.handlers
+            if handler.callback.__name__ == "status_handler"
+        )
+        owner = FakeMessage()
+        await customer_status(owner, CommandObject(args=reference))
+        assert owner.answers == [f"Заявка {reference}: Связались с клиентом."]
+        assert [item.to_status for item in reopened.history_for_customer(reference, 101)] == [
+            RequestStatus.NEW,
+            RequestStatus.CONTACTED,
+        ]
+
+        other_owner = FakeMessage(user_id=202)
+        await customer_status(other_owner, CommandObject(args=reference))
+        missing = FakeMessage()
+        await customer_status(missing, CommandObject(args="TB-0000000000000000"))
+        assert other_owner.answers == missing.answers == ["Заявка недоступна."]
 
     run_immediate(scenario())
