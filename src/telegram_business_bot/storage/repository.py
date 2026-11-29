@@ -329,6 +329,21 @@ class SQLiteRepository:
             )
             return cursor.rowcount == 1
 
+    def list_for_dispatcher(
+        self, actor_user_id: int, *, limit: int = 20
+    ) -> tuple[RequestRecord, ...]:
+        """Return a bounded recent request list only to configured dispatchers."""
+        if type(actor_user_id) is not int or actor_user_id not in self.dispatcher_user_ids:
+            raise DispatcherAccessDenied("Действие доступно только диспетчеру.")
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        with self._transaction() as connection:
+            rows = connection.execute(
+                "SELECT * FROM requests ORDER BY created_at DESC, id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return tuple(_record(row) for row in rows)
+
     def get_for_customer(self, reference: str, customer_user_id: int) -> RequestRecord | None:
         """Enforce reference and owner in SQL; unavailable references return None."""
         if type(customer_user_id) is not int or not 0 < customer_user_id <= MAX_TELEGRAM_ID:

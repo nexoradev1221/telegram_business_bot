@@ -1,4 +1,6 @@
-# Daily implementation task — completed
+# Implementation schedule history
+
+## Previous 14-day task — completed
 
 **Status: COMPLETED and deleted on 2026-11-28** after the final scheduled run.
 Automation ID: `implement-telegram-business-bot-14-days` (deleted; no future runs).
@@ -22,6 +24,19 @@ Historical schedule reference (do not recreate without a new user request):
   broaden permissions beyond the project and necessary Git/GitHub operations.
 
 Official guidance: https://learn.chatgpt.com/docs/automations?surface=app
+
+## Continuation schedule request — pending app approval
+
+Requested: 2026-11-30. Proposed daily window: 2026-12-01 at 10:00 through 2027-02-28 at 10:00,
+Asia/Vladivostok (90 runs), attached to this conversation and following plan.md. The app's automatic
+approval review timed out twice; no automation ID or active schedule was returned. Do not claim this
+schedule is active. The user authorized step-by-step implementation and asked to be consulted only
+when a later step requires new permission. Until the app automation can be created, continue any
+currently authorized work in this conversation and ask the user to approve the recurring app task.
+
+The planned weekly milestones and permission boundary are in plan.md. Use meaningful GitHub Flow
+commits, pushes and reviewed PRs; do not deploy production or publish a release without the required
+approval. The prior 14-day automation is deleted and should not be recreated.
 
 ## Task prompt
 

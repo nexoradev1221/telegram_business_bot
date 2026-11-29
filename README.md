@@ -43,6 +43,11 @@ timezone with `SERVICE_TIMEZONE` (default `Asia/Vladivostok`) and database file 
 (default `data/requests.sqlite3`). `--check-config` validates settings without connecting to Telegram;
 it does not prove that the token or dispatcher chat works.
 
+In the configured dispatcher chat, allowlisted `DISPATCHER_USER_IDS` can use `/requests` to list
+recent references and `/set_status <reference> <status>` to update a request. Status values are
+`new`, `contacted`, `scheduled`, and `closed`; invalid transitions and unauthorized users are
+rejected. Customer status lookup is not implemented yet.
+
 ## Tests and build
 
 ```powershell
@@ -62,7 +67,7 @@ formatting, status changes and owner-bound history.
 - Customer drafts use aiogram in-memory FSM storage and are lost if the live bot restarts mid-form.
 - Dispatcher notifications use bounded retries. Delivery is at-least-once: if a send succeeds but
   the process stops before recording success, the same reference can be notified again.
-- Dispatcher list/status commands and customer reference lookup are not implemented yet.
+- Customer reference lookup is not implemented yet.
 - The offline simulator demonstrates shared services; it is not a Telegram UI recording.
 - This is a demonstration, not a production deployment. No real customer data, hosting or live
   Telegram credentials are included.

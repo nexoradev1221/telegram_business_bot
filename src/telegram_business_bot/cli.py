@@ -11,6 +11,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
 from telegram_business_bot.config import ConfigurationError, Settings
+from telegram_business_bot.dispatcher_commands import build_dispatcher_router
 from telegram_business_bot.notifications import AiogramNotificationTransport, OutboxWorker
 from telegram_business_bot.simulator import run_demo
 from telegram_business_bot.storage import SQLiteRepository, StorageError
@@ -71,9 +72,16 @@ async def _run_live(settings: Settings, repository: SQLiteRepository) -> None:
     """Run only with explicitly configured live credentials."""
     bot = Bot(token=settings.bot_token)
     dispatcher = Dispatcher(storage=MemoryStorage())
-    dispatcher.include_router(build_form_router(repository, settings.service_timezone))
     if settings.dispatcher_chat_id is None:
         raise ConfigurationError("Для live нужен DISPATCHER_CHAT_ID.")
+    dispatcher.include_router(
+        build_dispatcher_router(
+            repository,
+            settings.dispatcher_chat_id,
+            settings.service_timezone,
+        )
+    )
+    dispatcher.include_router(build_form_router(repository, settings.service_timezone))
     notification_task = asyncio.create_task(
         OutboxWorker(
             repository,
