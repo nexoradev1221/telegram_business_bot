@@ -30,9 +30,10 @@ Official guidance: https://learn.chatgpt.com/docs/automations?surface=app
 Created: 2026-11-30. Daily window: 2026-12-01 at 10:00 through 2027-02-28 at 10:00,
 Asia/Vladivostok (90 runs), attached to this conversation and following plan.md.
 Automation ID: `implement-telegram-business-bot-3-month-plan`. The app returned status ACTIVE.
-The first request had an invalid recurrence argument; the corrected retry succeeded. The user
-authorized step-by-step implementation and asked to be consulted only when a later step requires
-new permission.
+The first request had an invalid recurrence argument; the corrected retry succeeded. On Dec 5,
+the recurrence was corrected from 10:00 UTC to 00:00 UTC (10:00 Asia/Vladivostok) and the app
+returned status ACTIVE. The prompt also guards the dates to Dec 1–Feb 28. The user authorized
+step-by-step implementation and asked to be consulted only when a later step requires new permission.
 
 The planned weekly milestones and permission boundary are in plan.md. Use meaningful GitHub Flow
 commits, pushes and reviewed PRs; do not deploy production or publish a release without the required

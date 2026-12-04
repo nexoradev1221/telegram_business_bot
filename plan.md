@@ -40,7 +40,8 @@ created after a retry and returned ACTIVE. See scheduled-task.md.
 Start with the earliest unfinished dependency regardless of calendar row. Each daily session should
 deliver one reviewable slice where possible, update this plan with actual SHAs/test results/PR status,
 and stop dependent work when a required approval or external credential is missing. Do not manufacture
-commits or claim acceptance based on unrun checks. The schedule automation still needs app approval.
+commits or claim acceptance based on unrun checks. The app automation is active and runs at
+00:00 UTC, which is 10:00 Asia/Vladivostok.
 
 ## Requirements analysis and scope decisions
 
@@ -159,14 +160,14 @@ until its date to fix a dependency. Work on the earliest unfinished dependency f
 | 4 / Nov 18 | feat/russian-guided-form | /start, /help, guided collection and consent; mocked update tests, invalid input recovery | Complete Nov 25; PR #6 merged Nov 26 |
 | 5 / Nov 19 | feat/review-submit-cancel | Review/edit/cancel/confirm and shared submit service; AT-01 including repeated callbacks, cancellation and durable confirmations | Complete Nov 26; PR #7 merged Nov 27 |
 | 6 / Nov 20 | feat/dispatcher-notifications | Configured dispatcher transport and transactional outbox; fake sends, crash/restart recovery, bounded retry and token-redaction checks | Complete Nov 27; PR #8 merged Nov 28 |
-| 7 / Nov 21 | feat/dispatcher-status | Allowlisted list/status commands and persisted history; AT-02 including restart, invalid transitions and unauthorized actors | Pending |
-| 8 / Nov 22 | feat/customer-status | Owner-bound reference lookup and generic unavailable response; AT-03 for guessed references, other owners and forged input | Pending |
-| 9 / Nov 23 | fix/telegram-failure-handling | Missing contacts, blocked chats, timeouts, rate limits, malformed updates and safe logging; deterministic failure tests | Partial: blocked chats and rate limits covered by PR #8; malformed update handling pending |
+| 7 / Nov 21 | feat/dispatcher-status | Allowlisted list/status commands and persisted history; AT-02 including restart, invalid transitions and unauthorized actors | Complete; PR #11 |
+| 8 / Nov 22 | feat/customer-status | Owner-bound reference lookup and generic unavailable response; AT-03 for guessed references, other owners and forged input | Complete; PR #12 |
+| 9 / Nov 23 | fix/telegram-failure-handling | Missing contacts, blocked chats, timeouts, rate limits, malformed updates and safe logging; deterministic failure tests | Partial: PR #8 covers blocked chats/rate limits; PR #17 covers missing phone input; malformed update handling remains pending |
 | 10 / Nov 24 | feat/offline-simulator | Interactive/scripted simulator and synthetic dataset through shared services; AT-04 submission, dispatcher notification, closure without token/network | Complete Nov 28; PR #9 merged as `533b4b4` |
 | 11 / Nov 25 | test/acceptance-suite | Automated AT-01–04, persistence and concurrency regression suite; establish all acceptance checks passing | Partial: AT-01/AT-04 coverage; AT-02/AT-03 pending |
 | 12 / Nov 26 | docs/demo-and-screenshots | Concise English README, Russian usage examples, setup/test/sample config, genuine running demo screenshots; reproduce in clean environment | README/sample/build and packaged-wheel demo verified Nov 28; screenshots not captured |
 | 13 / Nov 27 | fix/release-readiness | Resolve observed defects, check privacy/config defaults and dependency reproducibility; fresh-install full suite and offline demo | Partial Nov 28: privacy/config checks, full suite and wheel demo passed; clean dependency install not reproduced |
-| 14 / Nov 28 | chore/release-v0.1.0 | Verify FR/AT matrix and all deliverables, integrate passing PRs, tag tested release, record evidence and remaining limitations; end scheduled work | Final assessment: no release tag; FR-06/07, AT-02/03, screenshot and live smoke evidence remain incomplete |
+| 14 / Nov 28 | chore/release-v0.1.0 | Verify FR/AT matrix and all deliverables, integrate passing PRs, tag tested release, record evidence and remaining limitations; end original scheduled work | Original window ended without release tag; FR-06/07 and AT-02/03 were completed in the continuation. Screenshot, clean install and live smoke evidence remain incomplete |
 
 ## Verification and release gate
 
@@ -188,8 +189,9 @@ until its date to fix a dependency. Work on the earliest unfinished dependency f
 
 1. Read requirements.md, plan.md, scheduled-task.md, applicable AGENTS.md, Git status, open PRs,
    and the progress log. Check local date in Asia/Vladivostok before editing.
-2. Before Nov 15, make no implementation changes. After Nov 28, or after verified completion,
-   make no new implementation changes; report final state and disable the task if a supported tool allows it.
+2. Before Nov 15, make no implementation changes. The original window ended Nov 28; the authorized
+   continuation runs through Feb 28, 2027. After that date, make no new implementation changes;
+   report final state and disable the task if a supported tool allows it.
 3. Select today's milestone or the earliest unfinished prerequisite. Complete a bounded, reviewable
    slice, validate it, commit, and push. Do not rush unfinished features to satisfy the calendar.
 4. Review CI/PR state, merge only passing reviewed work, and record branch, commit SHAs,
@@ -216,3 +218,4 @@ until its date to fix a dependency. Work on the earliest unfinished dependency f
 | 2026-11-28 | Final simulator/release-readiness run: PR #8 merged as `8b2c5e0`; PR #9 merged as `533b4b4` after all Ubuntu and Windows checks passed. Added `--demo`, packaged synthetic sample data, shared SQLite/outbox/status workflow, and refreshed README. Simulator creates one request, emits a console dispatcher notification, closes it and verifies owner history in a temporary database; the CLI demo ignores live-mode/token settings. Commits `2f25405` (implementation), `5d42de0` (tests), `d95f5c5` (README), and `906d800` (final plan/schedule record) pushed; simulator code is merged to main. Ruff check/format passed; full suite: 127 passed; `--demo` and `--check-config` passed; wheel and sdist built; packaged-wheel CLI demo passed. The computer-use runtime exited before desktop inventory because its security environment could not be created, so no genuine screenshot was captured. | No release tag: dispatcher list/status commands and customer status command are absent; AT-02/AT-03 and live Telegram smoke are unverified; clean dependency install and screenshots are missing. The 14-day automation was deleted after the final scheduled run. |
 | 2026-11-30 | Three-month continuation requested for Dec 1, 2026–Feb 28, 2027; app automation `implement-telegram-business-bot-3-month-plan` was later created and verified ACTIVE after one invalid-argument correction and a successful retry. FR-06 dispatcher `/requests` and `/set_status` commands merged in PR [#11](https://github.com/nexoradev1221/telegram_business_bot/pull/11) at `1e56ec2`. FR-07 customer `/status` checks private chat, reference format and owner identity; unavailable cases share one Russian response, while authorized users see only reference and status. Commits `3542ee5`, `8463e8e`, `b8486d5`, and progress record `90990b3` pushed; PR [#12](https://github.com/nexoradev1221/telegram_business_bot/pull/12) merged at `0a6073a`. Ruff, format, compileall and focused tests (3 passed); Ubuntu and Windows CI both pass. | Daily continuation runs at 10:00 Asia/Vladivostok through Feb 28. Next: integrate AT-03 with dispatcher updates/restart and verify uniform unavailable responses. |
 | 2026-11-30 | AT-02/AT-03 acceptance coverage expanded: dispatcher status update, repository reopen, durable customer status/history, unauthorized dispatcher, cross-owner reference and missing reference with matching unavailable response. Commits `4ab1016` (tests) and `084c1d9` (progress log) pushed; PR [#14](https://github.com/nexoradev1221/telegram_business_bot/pull/14) merged at `cbe2370`. Ruff check/format, focused customer status suite (4 passed), diff check, Ubuntu CI and Windows CI pass. | Continue via active daily app schedule through Feb 28; next unfinished work is AT-03/FR-08. |
+| 2026-12-05 | Corrected the active heartbeat recurrence from 10:00 UTC to 00:00 UTC so it runs at the requested 10:00 Asia/Vladivostok; app returned ACTIVE. FR-08 missing phone input now keeps the customer in the phone state and gives a specific retry prompt; review copy no longer labels absent phone data as Telegram contact. Commits `b0fbd36` (fix) and `104169f` (tests) pushed to `codex/fix-missing-phone-recovery`; PR [#17](https://github.com/nexoradev1221/telegram_business_bot/pull/17) open, CI pending. Ruff check/format, compileall and diff check pass; focused tests: 2 passed (pytest cache warning due workspace permissions). | Continue FR-08 after CI; malformed update recovery remains. Recurrence date guard is Dec 1–Feb 28; next run should be 00:00 UTC / 10:00 local. |
