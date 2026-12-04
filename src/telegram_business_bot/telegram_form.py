@@ -183,7 +183,11 @@ def build_form_router(repository: SQLiteRepository, timezone: ZoneInfo) -> Route
 
     @router.message(Form.phone)
     async def phone_handler(message: Message, state: FSMContext) -> None:
-        await state.update_data(contact_details=message.text or "")
+        phone = message.text or ""
+        if not phone.strip():
+            await message.answer("Номер не получен. Введите номер с кодом страны ещё раз.")
+            return
+        await state.update_data(contact_details=phone)
         if await _resume_review(message, state):
             return
         await state.set_state(Form.review)
@@ -193,7 +197,10 @@ def build_form_router(repository: SQLiteRepository, timezone: ZoneInfo) -> Route
         data = await state.get_data()
         category_label = CATEGORIES[data["category"]]
         district_label = DISTRICTS[data["district"]]
-        contact = data.get("contact_details") or "через Telegram"
+        if data.get("contact_preference") == "phone":
+            contact = data.get("contact_details") or "номер телефона не указан"
+        else:
+            contact = "через Telegram"
         await message.answer(
             "Проверьте заявку:\n"
             f"Техника: {category_label}\nОписание: {data['problem_summary']}\n"
