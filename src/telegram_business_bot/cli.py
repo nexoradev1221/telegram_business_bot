@@ -15,6 +15,7 @@ from telegram_business_bot.dispatcher_commands import build_dispatcher_router
 from telegram_business_bot.notifications import AiogramNotificationTransport, OutboxWorker
 from telegram_business_bot.simulator import run_demo
 from telegram_business_bot.storage import SQLiteRepository, StorageError
+from telegram_business_bot.telegram_errors import handle_update_error
 from telegram_business_bot.telegram_form import build_form_router
 
 
@@ -72,6 +73,7 @@ async def _run_live(settings: Settings, repository: SQLiteRepository) -> None:
     """Run only with explicitly configured live credentials."""
     bot = Bot(token=settings.bot_token)
     dispatcher = Dispatcher(storage=MemoryStorage())
+    dispatcher.errors.register(handle_update_error)
     if settings.dispatcher_chat_id is None:
         raise ConfigurationError("Для live нужен DISPATCHER_CHAT_ID.")
     dispatcher.include_router(
