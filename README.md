@@ -69,7 +69,7 @@ formatting, status changes and owner-bound history.
 - Customer drafts use aiogram in-memory FSM storage and are lost if the live bot restarts mid-form.
 - Dispatcher notifications use bounded retries. Delivery is at-least-once: if a send succeeds but
   the process stops before recording success, the same reference can be notified again.
-- Customer reference lookup is not implemented yet.
+- Customers can check their own request status with `/status TB-REFERENCE` in a private chat.
 - The offline simulator demonstrates shared services; it is not a Telegram UI recording.
 - This is a demonstration, not a production deployment. No real customer data, hosting or live
   Telegram credentials are included.
