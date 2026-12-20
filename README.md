@@ -56,7 +56,7 @@ returns the same unavailable response for unknown references and references owne
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check src tests
 .\.venv\Scripts\python.exe -m ruff format --check src tests
-.\.venv\Scripts\python.exe -m build --no-isolation
+.\.venv\Scripts\python.exe -m build --no-isolation --sdist-extract-dir .build-sdist
 ```
 
 CI tests Python 3.12 on Ubuntu and Windows. Tests use synthetic records and fake notification
