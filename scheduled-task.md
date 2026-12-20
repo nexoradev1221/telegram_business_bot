@@ -39,7 +39,11 @@ The planned weekly milestones and permission boundary are in plan.md. Use meanin
 commits, pushes and reviewed PRs; do not deploy production or publish a release without the required
 approval. The prior 14-day automation is deleted and should not be recreated.
 
-## Task prompt
+## Historical 14-day task prompt
+
+The prompt below applied only to the completed schedule ending 2026-11-28. It is retained for
+history and must not override the active three-month continuation above; follow the current daily
+heartbeat prompt for work through 2027-02-28.
 
 ```text
 Work in D:\Portfolio\telegram_business_bot on the repository
